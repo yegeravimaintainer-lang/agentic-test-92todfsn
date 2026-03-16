@@ -45,7 +45,7 @@ jobs:
           repository: "liquibase/liquibase"
 
       - name: Configure AWS credentials for vault access
-        uses: aws-actions/configure-aws-credentials@v5
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.LIQUIBASE_VAULT_OIDC_ROLE_ARN }}
           aws-region: us-east-1
@@ -59,7 +59,7 @@ jobs:
           parse-json-secrets: true
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v5
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ env.AWS_PROD_GITHUB_OIDC_ROLE_ARN_BUILD_LOGIC }}
           aws-region: us-east-1
@@ -83,7 +83,7 @@ jobs:
           fi
 
       - name: Liquibase xsds SFTP upload
-        uses: wangyucode/sftp-upload-action@v2.0.4
+        uses: wangyucode/sftp-upload-action@v3.0.0
         with:
           host: ${{ env.WPENGINE_SFTP_HOST }}
           port: ${{ env.WPENGINE_SFTP_PORT }}
@@ -95,7 +95,7 @@ jobs:
           remoteDir: "/xml/ns/dbchangelog/"
 
       - name: Liquibase index.htm SFTP upload
-        uses: wangyucode/sftp-upload-action@v2.0.4
+        uses: wangyucode/sftp-upload-action@v3.0.0
         with:
           host: ${{ env.WPENGINE_SFTP_HOST }}
           port: ${{ env.WPENGINE_SFTP_PORT }}
